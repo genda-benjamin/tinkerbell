@@ -9,7 +9,8 @@ html,
 body {
   background-color: #000;
   color: #00ffe0;
-  font-family: "Courier New", Courier, monospace;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: normal;
   overflow-x: hidden;
   min-height: 100dvh;
   width: 100%;
@@ -70,9 +71,10 @@ body {
 .green { background-color: #27c93f; }
 
 .title {
-  margin-left: 8px;
-  font-size: 0.82rem;
-  color: #aaa;
+  margin-left: 10px;
+  font-size: 0.8rem;
+  font-weight: normal;
+  color: #888;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -107,11 +109,11 @@ body {
 
 /* Glitch Heart H1 */
 .glitch {
-  font-size: 2.4rem;
+  font-size: 2.5rem;
   font-weight: bold;
   position: relative;
   text-shadow: 2px 2px 0px #ff00ff, -2px -2px 0px #00ffe0;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   text-align: center;
   transition: transform 0.14s ease-out;
 }
@@ -134,11 +136,12 @@ body {
 .code {
   white-space: pre-wrap;
   word-wrap: break-word;
-  font-family: "Courier New", Courier, monospace;
-  font-size: 1rem;
-  line-height: 1.55;
-  color: #f0f0f0;
-  text-shadow: 0 0 3px #000;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: normal;
+  font-size: 1.0rem;
+  line-height: 1.2;
+  color: #e0e0e0;
+  text-shadow: 0 0 2px black;
 }
 
 /* Colorful Falling Christmas Icons, Snowflakes, Petals & Hearts */
@@ -165,9 +168,10 @@ footer {
   bottom: max(6px, env(safe-area-inset-bottom));
   width: 100%;
   text-align: center;
-  padding: 8px 12px;
-  color: #999;
-  font-size: 0.78rem;
+  padding: 10px;
+  color: #888;
+  font-size: 0.8rem;
+  font-weight: normal;
   z-index: 15;
   pointer-events: none;
   text-shadow: 0 1px 4px #000;
@@ -181,11 +185,11 @@ footer {
     max-height: 76dvh;
   }
   .glitch {
-    font-size: 2rem;
+    font-size: 1.5rem;
     margin-bottom: 10px;
   }
   .code {
-    font-size: 0.92rem;
-    line-height: 1.52;
+    font-size: 0.9rem;
+    line-height: 1.2;
   }
 }
