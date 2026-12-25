@@ -1,6 +1,5 @@
 (() => {
   const music = document.getElementById("bg-music");
-  const tapHint = document.getElementById("tapHint");
   const heartEl = document.querySelector(".glitch");
   const codeElement = document.getElementById("codeBlock");
   const terminalEl = document.querySelector(".terminal");
@@ -12,7 +11,7 @@
   const BEAT_MS = 60000 / BPM; // 666.67ms per beat ("Just A Dream" = 90 BPM)
 
   const cyberCode =
-    "As the day begins, I find myself writing to you—not with expectation, but with love, the kind that stays even when words go unread. I wonder how you are, what thoughts fill your quiet hours, and if the sky above you tonight feels soft and kind.\n" +
+    "As the day begins, I find myself writing to you—not with expectation, but with love, the kind that stays even when words go unread. I wonder how you are, what thoughts fill your quiet hours, and if the sky above you this morning feels soft and kind.\n" +
     "You don't have to say a word, you don't have to be near. Just knowing you exist brings me some kind of peace.\n\n" +
     "You're always somewhere in my thoughts—quietly, softly, like a familiar melody in the background. God be with you, gentle guide. May His counsel lead you true, through every storm life brings to you. And when the weight feels hard to bear, I pray that He holds you in His care. Love's bright banner still will fly, even when we say goodbye. I won't forget, nor fade, nor run—I'll find you when the time has come.\n\n" +
     "You are my favorite thought, my deepest hope, and my most beautiful dream. Today and every day, I send my heart with you to stay. God be with you till we meet, where joy and wholeness are complete. 💝💕\n\n" +
@@ -140,9 +139,6 @@
     startPerf = performance.now();
 
     document.body.classList.remove("waiting-tap");
-    if (tapHint) {
-      tapHint.classList.add("hidden");
-    }
 
     // 1. Start song immediately inside the tap gesture at default volume
     if (music) {

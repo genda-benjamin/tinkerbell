@@ -84,34 +84,6 @@ body.waiting-tap {
   cursor: pointer;
 }
 
-.tap-hint {
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: normal;
-  color: #00ffe0;
-  letter-spacing: 0.22em;
-  opacity: 0.85;
-  margin-top: 2px;
-  margin-bottom: 4px;
-  text-shadow: 0 0 8px rgba(0, 255, 224, 0.5);
-  user-select: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .tap-hint {
-    animation: tapPulse 1.8s ease-in-out infinite;
-  }
-}
-
-@keyframes tapPulse {
-  0%, 100% { opacity: 0.45; }
-  50% { opacity: 1; }
-}
-
-.tap-hint.hidden {
-  display: none;
-}
-
 /* Glitch Heart H1 */
 .glitch {
   font-size: 2.5rem;
