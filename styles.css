@@ -167,21 +167,6 @@ body.waiting-tap {
   100% { transform: translate3d(0, 115vh, 0) rotate(360deg); opacity: 0; }
 }
 
-/* Footer */
-footer {
-  position: fixed;
-  bottom: max(6px, env(safe-area-inset-bottom));
-  width: 100%;
-  text-align: center;
-  padding: 10px;
-  color: #888;
-  font-size: 0.8rem;
-  font-weight: normal;
-  z-index: 15;
-  pointer-events: none;
-  text-shadow: 0 1px 4px #000;
-}
-
 /* Mobile Tuning */
 @media (max-width: 600px) {
   .terminal {
