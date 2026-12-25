@@ -7,7 +7,9 @@
   const canvas = document.getElementById("matrix");
   const ctx = canvas.getContext("2d");
 
-  const DEFAULT_VOLUME = 0.75;
+  const START_VOLUME = 0.4;
+  const MAX_VOLUME = 1.0;
+  const FADE_MS = 2500;
   const BPM = 90;
   const BEAT_MS = 60000 / BPM; // 666.67ms per beat ("Just A Dream" = 90 BPM)
 
@@ -144,14 +146,29 @@
       tapHint.classList.add("hidden");
     }
 
-    // 1. Start song immediately inside the tap gesture at default volume
+    // 1. Start song immediately inside the tap gesture and smoothly swell volume 0.4 -> 1.0
     if (music) {
-      music.volume = DEFAULT_VOLUME;
+      try {
+        music.volume = START_VOLUME;
+      } catch (_) {}
       music.muted = false;
       const p = music.play();
       if (p && typeof p.catch === "function") {
         p.catch(() => {});
       }
+      const fadeStart = performance.now();
+      function swellVolume(now) {
+        const progress = Math.min(1, (now - fadeStart) / FADE_MS);
+        try {
+          music.volume = START_VOLUME + (MAX_VOLUME - START_VOLUME) * progress;
+        } catch (_) {
+          return;
+        }
+        if (progress < 1) {
+          requestAnimationFrame(swellVolume);
+        }
+      }
+      requestAnimationFrame(swellVolume);
     }
 
     // 2. Start colorful Matrix rain
