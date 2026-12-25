@@ -66,7 +66,7 @@
   window.addEventListener("resize", resizeCanvases);
 
   function drawMatrix() {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.10)";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.font = fontSize + "px monospace";
     const pal = currentPalette();
