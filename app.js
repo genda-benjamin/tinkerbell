@@ -33,8 +33,9 @@
   ];
   let moodIdx = 0;
 
-  const chars = "01✦★♥❄✨";
-  const fontSize = 14;
+  const chars = "01✦★♥❄";
+  const fontSize = 13;
+  const colStep = 28; // Clean breathing room between rain streams on mobile & desktop
   let columns = 0;
   let drops = [];
   let colColors = [];
@@ -47,12 +48,12 @@
   function resizeCanvases() {
     canvas.height = window.innerHeight;
     canvas.width = window.innerWidth;
-    columns = Math.ceil(canvas.width / fontSize);
+    columns = Math.ceil(canvas.width / colStep);
     drops = [];
     colColors = [];
     const pal = currentPalette();
     for (let x = 0; x < columns; x++) {
-      drops[x] = Math.floor(Math.random() * -20);
+      drops[x] = Math.floor(Math.random() * -35);
       colColors[x] = pal[x % pal.length];
     }
 
@@ -65,18 +66,20 @@
   window.addEventListener("resize", resizeCanvases);
 
   function drawMatrix() {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.06)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.font = fontSize + "px monospace";
     const pal = currentPalette();
 
     for (let i = 0; i < drops.length; i++) {
-      const text = chars.charAt(Math.floor(Math.random() * chars.length));
-      ctx.fillStyle = colColors[i];
-      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      if (drops[i] >= 0) {
+        const text = chars.charAt(Math.floor(Math.random() * chars.length));
+        ctx.fillStyle = colColors[i];
+        ctx.fillText(text, i * colStep + 6, drops[i] * (fontSize + 4));
+      }
 
-      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-        drops[i] = 0;
+      if (drops[i] * (fontSize + 4) > canvas.height && Math.random() > 0.985) {
+        drops[i] = Math.floor(Math.random() * -12);
         colColors[i] = pal[Math.floor(Math.random() * pal.length)];
       }
       drops[i]++;
@@ -368,12 +371,12 @@
         requestAnimationFrame(swellVolume);
       }
 
-      // 2. Start colorful Matrix rain + falling Christmas & petals
-      setInterval(drawMatrix, 55);
-      for (let n = 0; n < 8; n++) {
-        setTimeout(() => createFallingSymbol(), n * 120);
+      // 2. Start spacious subtle Matrix rain + falling Christmas & petals
+      setInterval(drawMatrix, 75);
+      for (let n = 0; n < 6; n++) {
+        setTimeout(() => createFallingSymbol(), n * 160);
       }
-      setInterval(() => createFallingSymbol(), 340);
+      setInterval(() => createFallingSymbol(), 480);
 
       // 3. Welcome sparkle burst + start 90 BPM heart pulse & rhythm typing
       spawnFirework(x, y, 20);
