@@ -3,124 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#1e0b36" />
-    <title>Merry Christmas &amp; Happy New Year 2027 ✨</title>
+    <meta name="theme-color" content="#000000" />
+    <title>Merry Christmas &amp; Happy New Year 🎄💌</title>
     <meta
       name="description"
-      content="A warm Christmas &amp; Happy New Year wish made especially for you — tap to open with music."
+      content="Merry Christmas &amp; Happy New Year 🎄💝"
     />
-    <meta property="og:title" content="Merry Christmas &amp; Happy New Year 2027 ✨🎄" />
-    <meta
-      property="og:description"
-      content="A warm festive wish made especially for you — tap to open with music 💌✨"
-    />
+    <meta property="og:title" content="Merry Christmas &amp; Happy New Year 🎄💌" />
+    <meta property="og:description" content="A special Christmas &amp; New Year note for you 💝✨" />
     <meta property="og:type" content="website" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <audio id="bg-music" loop preload="auto" playsinline>
+    <audio id="bg-music" autoplay loop preload="auto" playsinline>
       <source src="just-a-dream.mp3" type="audio/mpeg" />
     </audio>
 
-    <!-- Soft colorful aurora glow backdrop -->
-    <div class="aurora-layer" aria-hidden="true">
-      <span class="aurora-orb orb-rose"></span>
-      <span class="aurora-orb orb-gold"></span>
-      <span class="aurora-orb orb-lavender"></span>
-      <span class="aurora-orb orb-mint"></span>
+    <canvas id="matrix"></canvas>
+
+    <div class="terminal">
+      <div class="terminal-header">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+        <span class="title">I love you · Merry Christmas 🎄</span>
+      </div>
+      <h1 class="glitch" data-text="Hey">💗</h1>
+      <pre class="code" id="codeBlock"></pre>
     </div>
 
-    <!-- Interactive colorful snow, bokeh stars & tap-burst confetti canvas -->
-    <canvas id="festive-canvas" aria-hidden="true"></canvas>
-
-    <!-- Step 1: Mobile-friendly Gift Envelope Intro (unlocks audio cleanly on tap) -->
-    <section id="intro-screen" class="intro-screen" aria-label="Open your holiday wish">
-      <div class="intro-inner">
-        <p class="intro-kicker">✨ Holiday Wishes ✨</p>
-
-        <button id="open-wish-btn" class="envelope-trigger" type="button">
-          <span class="envelope-glow" aria-hidden="true"></span>
-          <span class="envelope-body" aria-hidden="true">
-            <span class="envelope-flap"></span>
-            <span class="envelope-seal">💝</span>
-          </span>
-          <span class="cta-pill">
-            <span>Tap to Open Your Wish</span>
-            <span aria-hidden="true">✨</span>
-          </span>
-        </button>
-
-        <p class="sound-hint">🎵 Turn your sound up for a little magic</p>
+    <footer>
+      <div class="container">
+        <p>© 2026 Genda Benjamin. All rights reserved.</p>
       </div>
-    </section>
-
-    <!-- Step 2: Main Colorful Christmas & Happy New Year Card -->
-    <main id="wish-stage" class="wish-stage" hidden>
-      <article class="wish-card" aria-live="polite">
-        <!-- Colorful fairy string lights -->
-        <div class="fairy-lights" aria-hidden="true">
-          <span class="bulb b1"></span>
-          <span class="bulb b2"></span>
-          <span class="bulb b3"></span>
-          <span class="bulb b4"></span>
-          <span class="bulb b5"></span>
-          <span class="bulb b6"></span>
-          <span class="bulb b7"></span>
-          <span class="bulb b8"></span>
-          <span class="bulb b9"></span>
-        </div>
-
-        <div class="card-badge">🎄 Season’s Greetings · 2026 → 2027 ✨</div>
-
-        <header class="card-header">
-          <div class="sparkle-heart" aria-hidden="true">💖</div>
-          <h1 class="script-title">Merry Christmas</h1>
-          <p class="sub-title">&amp; Happy New Year 2027</p>
-        </header>
-
-        <div class="divider" aria-hidden="true">
-          <span></span>
-          <i>✦</i>
-          <span></span>
-        </div>
-
-        <section class="letter-box" aria-label="Holiday message">
-          <p id="typed-wish" class="wish-text"></p>
-          <span id="typing-cursor" class="cursor" aria-hidden="true"></span>
-        </section>
-
-        <p id="signature" class="signature is-hidden">
-          With warm wishes &amp; prayers,<br />
-          <strong>Benjamin ✨</strong>
-        </p>
-
-        <!-- Thumb-friendly mobile controls -->
-        <div class="controls-bar">
-          <button id="music-toggle" class="ctrl-btn ctrl-primary" type="button">
-            <span class="eq-bars" aria-hidden="true">
-              <i></i><i></i><i></i>
-            </span>
-            <span id="music-label">Pause Music</span>
-          </button>
-
-          <button id="sparkle-btn" class="ctrl-btn ctrl-accent" type="button">
-            ✨ Sparkles
-          </button>
-
-          <button id="motion-toggle" class="ctrl-btn ctrl-subtle" type="button">
-            Pause Effects
-          </button>
-        </div>
-
-        <p class="tap-tip">Tip: Tap anywhere on the screen for colorful fireworks 🎆</p>
-      </article>
-    </main>
+    </footer>
 
     <script src="app.js"></script>
   </body>

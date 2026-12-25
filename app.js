@@ -1,355 +1,118 @@
 (() => {
-  const WISH_TEXT =
-    "Wishing you a truly magical Christmas filled with warmth, laughter, and the kind of peace that stays with you long after the lights fade.\n\n" +
-    "You deserve every bright moment, every soft smile, and every quiet blessing this season brings. May God surround you with love, protect your heart, and light every step ahead of you.\n\n" +
-    "As 2027 begins, I pray this new year unfolds with joy, answered prayers, beautiful surprises, and dreams coming true — one golden day at a time. ✨💖";
+  // 0. DEFAULT VOLUME + AUTO AUDIO ON LOAD OR FIRST TOUCH/CLICK (no prompt)
+  const music = document.getElementById("bg-music");
+  const DEFAULT_VOLUME = 0.75;
 
-  const PALETTE = [
-    "#ff5ea8", // Rose pink
-    "#ffd166", // Champagne gold
-    "#c084fc", // Fairy lavender
-    "#5eead4", // Aurora mint
-    "#ff9e80", // Warm peach
-    "#fff1f7", // Soft pearl
-  ];
+  function playMusic() {
+    if (!music) return;
+    music.volume = DEFAULT_VOLUME;
+    music.muted = false;
+    const p = music.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {});
+    }
+  }
 
-  const BURST_ICONS = ["✨", "💖", "🌸", "⭐", "🎄", "💝", "❄️"];
+  if (music) {
+    music.volume = DEFAULT_VOLUME;
+    playMusic();
+    const unlock = () => {
+      playMusic();
+      if (!music.paused) {
+        document.removeEventListener("click", unlock);
+        document.removeEventListener("touchstart", unlock);
+        document.removeEventListener("pointerdown", unlock);
+      }
+    };
+    document.addEventListener("click", unlock, { passive: true });
+    document.addEventListener("touchstart", unlock, { passive: true });
+    document.addEventListener("pointerdown", unlock, { passive: true });
+  }
 
-  const audio = document.getElementById("bg-music");
-  const introScreen = document.getElementById("intro-screen");
-  const openBtn = document.getElementById("open-wish-btn");
-  const wishStage = document.getElementById("wish-stage");
-  const wishCard = document.querySelector(".wish-card");
-  const typedEl = document.getElementById("typed-wish");
-  const cursorEl = document.getElementById("typing-cursor");
-  const signatureEl = document.getElementById("signature");
-  const musicBtn = document.getElementById("music-toggle");
-  const musicLabel = document.getElementById("music-label");
-  const sparkleBtn = document.getElementById("sparkle-btn");
-  const motionBtn = document.getElementById("motion-toggle");
-  const canvas = document.getElementById("festive-canvas");
+  // 1. EXACT TINKERBELL MESSAGE + MERRY CHRISTMAS & HAPPY NEW YEAR ADD-ON
+  const cyberCode =
+    "As night falls again, I find myself writing to you—not with expectation, but with love, the kind that stays even when words go unread. I wonder how you are, what thoughts fill your quiet hours, and if the sky above you tonight feels soft and kind.\n" +
+    "You don't have to say a word, you don't have to be near. Just knowing you exist brings me some kind of peace.\n\n" +
+    "You're always somewhere in my thoughts—quietly, softly, like a familiar melody in the background. God be with you, gentle guide. May His counsel lead you true, through every storm life brings to you. And when the weight feels hard to bear, I pray that He holds you in His care. Love's bright banner still will fly, even when we say goodbye. I won't forget, nor fade, nor run—I'll find you when the time has come.\n\n" +
+    "You are my favorite thought, my deepest hope, and my most beautiful dream. But tonight, and every day, I send my heart with you to stay. God be with you till we meet, where joy and wholeness are complete. 💝💕\n\n" +
+    "Merry Christmas and a joyful, blessed Happy New Year 2027—may this season fill your days with warmth, laughter, and bright new beginnings. 🎄✨❄️";
+
+  let idx = 0;
+  const codeElement = document.getElementById("codeBlock");
+  const terminalEl = document.querySelector(".terminal");
+
+  function type() {
+    if (idx < cyberCode.length) {
+      codeElement.textContent += cyberCode[idx];
+      idx++;
+      if (terminalEl) {
+        terminalEl.scrollTop = terminalEl.scrollHeight;
+      }
+      setTimeout(type, Math.random() * 15 + 50);
+    }
+  }
+  setTimeout(type, 500);
+
+  // 2. COLORFUL FESTIVE MATRIX RAIN ANIMATION
+  const canvas = document.getElementById("matrix");
   const ctx = canvas.getContext("2d");
-
-  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let motionPaused = reducedMotionQuery.matches;
-  let hasOpened = false;
-  let typingTimer = null;
-  let typingDone = false;
-
-  // ---------------------------------------------------------------------------
-  // Audio control (100% mobile Safari & Chrome gesture-safe)
-  // ---------------------------------------------------------------------------
-  function syncAudioUI() {
-    const playing = audio && !audio.paused;
-    musicBtn.classList.toggle("is-playing", playing);
-    musicLabel.textContent = playing ? "Pause Music" : "Play Music";
-  }
-
-  function startMusic() {
-    if (!audio) return;
-    audio.muted = false;
-    audio.volume = 0.85;
-    const playPromise = audio.play();
-    if (playPromise && typeof playPromise.then === "function") {
-      playPromise.then(syncAudioUI).catch(syncAudioUI);
-    } else {
-      syncAudioUI();
-    }
-  }
-
-  function toggleMusic(event) {
-    if (event) event.stopPropagation();
-    if (!audio) return;
-    if (audio.paused) {
-      startMusic();
-    } else {
-      audio.pause();
-      syncAudioUI();
-    }
-  }
-
-  audio.addEventListener("play", syncAudioUI);
-  audio.addEventListener("pause", syncAudioUI);
-  audio.addEventListener("ended", syncAudioUI);
-
-  // ---------------------------------------------------------------------------
-  // Colorful Canvas Animation: Bokeh Stars + Pastel Snow + Interactive Fireworks
-  // ---------------------------------------------------------------------------
-  let width = 0;
-  let height = 0;
-  let dpr = 1;
-  const flakes = [];
-  const bursts = [];
+  const chars = "01✦★♥❄✨";
+  const matrixColors = ["#00ff88", "#ff5ea8", "#ffd166", "#00ffe0", "#c084fc", "#ff8fab"];
+  const fontSize = 14;
+  let columns = 0;
+  let drops = [];
+  let colColors = [];
 
   function resizeCanvas() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth;
-    height = window.innerHeight;
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  function seedFlakes() {
-    flakes.length = 0;
-    const count = Math.min(72, Math.max(36, Math.floor((width * height) / 14000)));
-    for (let i = 0; i < count; i++) {
-      flakes.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: 1.5 + Math.random() * 3.8,
-        vy: 0.35 + Math.random() * 0.95,
-        vx: (Math.random() - 0.5) * 0.5,
-        wobble: Math.random() * Math.PI * 2,
-        wobbleSpeed: 0.01 + Math.random() * 0.02,
-        color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-        alpha: 0.35 + Math.random() * 0.55,
-        twinkle: Math.random() * Math.PI * 2,
-        kind: Math.random() < 0.28 ? "star" : "dot",
-      });
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+    columns = Math.ceil(canvas.width / fontSize);
+    drops = [];
+    colColors = [];
+    for (let x = 0; x < columns; x++) {
+      drops[x] = Math.floor(Math.random() * -25);
+      colColors[x] = matrixColors[x % matrixColors.length];
     }
   }
-
-  function spawnBurst(x, y, count = 26) {
-    for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-      const speed = 2.0 + Math.random() * 4.8;
-      const isIcon = i % 5 === 0;
-      bursts.push({
-        x,
-        y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1.2,
-        gravity: 0.065,
-        drag: 0.975,
-        life: 1.0,
-        decay: 0.012 + Math.random() * 0.012,
-        size: isIcon ? 16 + Math.random() * 6 : 3 + Math.random() * 4,
-        color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-        icon: isIcon ? BURST_ICONS[Math.floor(Math.random() * BURST_ICONS.length)] : null,
-        rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.14,
-      });
-    }
-  }
-
-  function drawStar(x, y, r, color, alpha) {
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = color;
-    ctx.translate(x, y);
-    ctx.beginPath();
-    for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2;
-      ctx.lineTo(Math.cos(a) * r * 1.9, Math.sin(a) * r * 1.9);
-      ctx.lineTo(Math.cos(a + Math.PI / 4) * r * 0.55, Math.sin(a + Math.PI / 4) * r * 0.55);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  let rafId = null;
-
-  function drawFrame() {
-    ctx.clearRect(0, 0, width, height);
-
-    // Ambient colorful snow & twinkling bokeh stars
-    for (const f of flakes) {
-      if (!motionPaused) {
-        f.wobble += f.wobbleSpeed;
-        f.twinkle += 0.035;
-        f.y += f.vy;
-        f.x += f.vx + Math.sin(f.wobble) * 0.35;
-        if (f.y > height + 10) {
-          f.y = -10;
-          f.x = Math.random() * width;
-        }
-        if (f.x < -10) f.x = width + 10;
-        if (f.x > width + 10) f.x = -10;
-      }
-
-      const a = f.alpha * (0.65 + 0.35 * Math.sin(f.twinkle));
-      if (f.kind === "star") {
-        drawStar(f.x, f.y, f.r, f.color, a);
-      } else {
-        ctx.save();
-        ctx.globalAlpha = a;
-        ctx.fillStyle = f.color;
-        ctx.shadowColor = f.color;
-        ctx.shadowBlur = 10;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    // Interactive colorful tap fireworks
-    for (let i = bursts.length - 1; i >= 0; i--) {
-      const p = bursts[i];
-      p.vx *= p.drag;
-      p.vy = p.vy * p.drag + p.gravity;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += p.rotSpeed;
-      p.life -= p.decay;
-
-      if (p.life <= 0) {
-        bursts.splice(i, 1);
-        continue;
-      }
-
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, p.life);
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      if (p.icon) {
-        ctx.font = `${Math.round(p.size)}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(p.icon, 0, 0);
-      } else {
-        ctx.fillStyle = p.color;
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 8;
-        ctx.fillRect(-p.size * 0.6, -p.size * 0.35, p.size * 1.2, p.size * 0.7);
-      }
-      ctx.restore();
-    }
-
-    if (!motionPaused || bursts.length > 0) {
-      rafId = window.requestAnimationFrame(drawFrame);
-    } else {
-      rafId = null;
-    }
-  }
-
-  function ensureLoop() {
-    if (rafId === null) {
-      rafId = window.requestAnimationFrame(drawFrame);
-    }
-  }
-
-  // ---------------------------------------------------------------------------
-  // Typewriter Reveal
-  // ---------------------------------------------------------------------------
-  function finishTypingImmediately() {
-    if (typingTimer) {
-      clearTimeout(typingTimer);
-      typingTimer = null;
-    }
-    typedEl.textContent = WISH_TEXT;
-    typingDone = true;
-    cursorEl.classList.add("is-done");
-    signatureEl.classList.remove("is-hidden");
-  }
-
-  function startTyping() {
-    if (motionPaused) {
-      finishTypingImmediately();
-      return;
-    }
-    let idx = 0;
-    typedEl.textContent = "";
-    function step() {
-      if (idx < WISH_TEXT.length) {
-        const ch = WISH_TEXT[idx++];
-        typedEl.textContent += ch;
-        const delay = ch === "\n" ? 260 : ch === "." || ch === "," ? 95 : 28 + Math.random() * 14;
-        typingTimer = setTimeout(step, delay);
-      } else {
-        finishTypingImmediately();
-        spawnBurst(width * 0.5, height * 0.28, 30);
-        ensureLoop();
-      }
-    }
-    typingTimer = setTimeout(step, 350);
-  }
-
-  // ---------------------------------------------------------------------------
-  // Open Wish Flow
-  // ---------------------------------------------------------------------------
-  function openWish(event) {
-    if (hasOpened) return;
-    hasOpened = true;
-
-    // 1. Unlock and play the integrated song right inside the tap gesture
-    startMusic();
-
-    // 2. Joyful multi-point colorful burst
-    const cx = event && event.clientX ? event.clientX : width * 0.5;
-    const cy = event && event.clientY ? event.clientY : height * 0.5;
-    spawnBurst(cx, cy, 34);
-    setTimeout(() => spawnBurst(width * 0.25, height * 0.3, 20), 220);
-    setTimeout(() => spawnBurst(width * 0.75, height * 0.3, 20), 420);
-    ensureLoop();
-
-    // 3. Smoothly transition from envelope to festive card
-    introScreen.classList.add("is-leaving");
-    wishStage.hidden = false;
-
-    window.requestAnimationFrame(() => {
-      wishCard.classList.add("is-visible");
-    });
-
-    setTimeout(() => {
-      introScreen.hidden = true;
-      startTyping();
-    }, 360);
-  }
-
-  // Allow tapping either the gift button or anywhere on the intro screen
-  openBtn.addEventListener("click", openWish);
-  introScreen.addEventListener("click", openWish);
-
-  // Interactive tap-anywhere colorful fireworks + ensure audio starts if still paused
-  document.addEventListener("click", (event) => {
-    if (!hasOpened) return;
-    if (event.target.closest("button")) return;
-
-    if (!typingDone && event.target.closest(".letter-box")) {
-      finishTypingImmediately();
-    }
-
-    spawnBurst(event.clientX || width * 0.5, event.clientY || height * 0.4, 24);
-    ensureLoop();
-  });
-
-  musicBtn.addEventListener("click", toggleMusic);
-
-  sparkleBtn.addEventListener("click", (event) => {
-    event.stopPropagation();
-    spawnBurst(width * 0.5, height * 0.32, 34);
-    setTimeout(() => spawnBurst(width * 0.22, height * 0.5, 22), 160);
-    setTimeout(() => spawnBurst(width * 0.78, height * 0.5, 22), 300);
-    ensureLoop();
-  });
-
-  function syncMotionUI() {
-    document.body.classList.toggle("motion-paused", motionPaused);
-    motionBtn.textContent = motionPaused ? "Resume Effects" : "Pause Effects";
-  }
-
-  motionBtn.addEventListener("click", (event) => {
-    event.stopPropagation();
-    motionPaused = !motionPaused;
-    syncMotionUI();
-    if (!motionPaused) {
-      ensureLoop();
-    }
-  });
-
-  window.addEventListener("resize", () => {
-    resizeCanvas();
-    seedFlakes();
-    drawFrame();
-  });
-
-  // Boot
   resizeCanvas();
-  seedFlakes();
-  syncMotionUI();
-  syncAudioUI();
-  drawFrame();
+  window.addEventListener("resize", resizeCanvas);
+
+  function drawMatrix() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.06)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = fontSize + "px monospace";
+
+    for (let i = 0; i < drops.length; i++) {
+      const text = chars.charAt(Math.floor(Math.random() * chars.length));
+      ctx.fillStyle = colColors[i];
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+        drops[i] = 0;
+        colColors[i] = matrixColors[Math.floor(Math.random() * matrixColors.length)];
+      }
+      drops[i]++;
+    }
+  }
+  setInterval(drawMatrix, 55);
+
+  // 3. COLORFUL FALLING CHRISTMAS + PETALS & HEARTS ANIMATION
+  const symbols = ["🎄", "❄️", "🌸", "💝", "🌹", "✨", "🎁", "❤", "💛", "⭐", "🎀", "🌺"];
+
+  function createFallingSymbol() {
+    const span = document.createElement("span");
+    span.className = "falling";
+    span.style.left = Math.random() * 96 + "vw";
+    span.style.animationDuration = 3.5 + Math.random() * 4.5 + "s";
+    span.style.fontSize = (Math.random() * 14 + 18) + "px";
+    span.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    document.body.appendChild(span);
+    setTimeout(() => span.remove(), 8500);
+  }
+
+  // Immediate festive flurry on open + steady stream
+  for (let n = 0; n < 8; n++) {
+    setTimeout(createFallingSymbol, n * 120);
+  }
+  setInterval(createFallingSymbol, 340);
 })();
