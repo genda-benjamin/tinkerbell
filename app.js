@@ -182,19 +182,13 @@
   }
 
   // ---------------------------------------------------------------------------
-  // "I'll Love You Till..." Interactive Tap Poem + Heart Shower + Finale
+  // 4-Line Tap Poem (shown once in order; subsequent taps show visual FX only)
   // ---------------------------------------------------------------------------
   const POEM_LINES = [
-    "I'll love you till Tom catches Jerry 🐱🐭",
-    "Till the ocean runs out of waves 🌊",
-    "Till the stars forget how to shine ✨",
-    "Till the moon stops chasing the sun 🌙☀️",
-    "Till snow forgets how to fall ❄️",
-    "Till rainbows run out of colors 🌈",
-    "Till roses forget how to bloom 🌹",
-    "Till my favorite song stops playing 🎵",
-    "Till forever runs out of days ⏳",
-    "Basically… even after the end of time 💝",
+    "I love you till the silence",
+    "forgets the sound of your name,",
+    "till the dark grows tired",
+    "of keeping you here in my chest.",
   ];
   let poemIdx = 0;
   let playfulTaps = 0;
@@ -210,7 +204,6 @@
     const note = document.createElement("span");
     note.className = "float-note";
     note.textContent = text;
-    // Keep centered enough horizontally so full poem lines never clip on narrow phones
     const safeX = Math.max(window.innerWidth * 0.32, Math.min(window.innerWidth * 0.68, x));
     const safeY = Math.max(84, Math.min(window.innerHeight - 70, y - 18));
     note.style.left = `${safeX}px`;
@@ -230,23 +223,6 @@
     for (let k = 0; k < 14; k++) {
       setTimeout(() => createFallingSymbol(heartShowerSymbols), k * 75);
     }
-  }
-
-  function triggerPoemFinale(finaleText) {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    spawnFirework(w * 0.25, h * 0.35, 24);
-    setTimeout(() => spawnFirework(w * 0.5, h * 0.28, 30), 180);
-    setTimeout(() => spawnFirework(w * 0.75, h * 0.35, 24), 360);
-    for (let k = 0; k < 14; k++) {
-      setTimeout(() => createFallingSymbol(heartShowerSymbols), k * 85);
-    }
-
-    const toast = document.createElement("div");
-    toast.className = "secret-toast";
-    toast.textContent = finaleText;
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 5900);
   }
 
   function shiftMatrixMood() {
@@ -409,26 +385,19 @@
       shiftMatrixMood();
     }
 
-    const line = POEM_LINES[poemIdx % POEM_LINES.length];
-    const isFinale = (poemIdx % POEM_LINES.length) === POEM_LINES.length - 1;
-    poemIdx++;
-
-    // Tapping directly on the glitch heart also triggers the bouncy heart/rose shower
+    // Tapping directly on the glitch heart triggers the bouncy heart/rose shower
     const tappedHeart = ev && ev.target && heartEl && (ev.target === heartEl || heartEl.contains(ev.target));
     if (tappedHeart) {
       triggerHeartShower(x, y);
-    }
-
-    // Final line of the poem launches the grand triple firework finale banner
-    if (isFinale) {
-      triggerPoemFinale(line);
-      return;
-    }
-
-    if (!tappedHeart) {
+    } else {
       spawnFirework(x, y, 18);
     }
-    spawnPoemLine(x, y, line);
+
+    // Show each of the 4 poem lines once in order; after line 4, no more text appears
+    if (poemIdx < POEM_LINES.length) {
+      spawnPoemLine(x, y, POEM_LINES[poemIdx]);
+      poemIdx++;
+    }
   }
 
   window.addEventListener("click", handleInteraction);
