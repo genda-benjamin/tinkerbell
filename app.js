@@ -182,61 +182,71 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Floating Mini Compliments + Heart Shower + Tap #7 Secret Wish
+  // "I'll Love You Till..." Interactive Tap Poem + Heart Shower + Finale
   // ---------------------------------------------------------------------------
-  const WHISPERS = [
-    "Merry Christmas 🎄",
-    "keep smiling 💖",
-    "you're magic ✨",
-    "stay warm ❄️",
-    "thinking of you 💝",
-    "bright 2027 ahead 🌟",
-    "always rooting for you 🌸",
-    "peace & joy to you ✨",
+  const POEM_LINES = [
+    "I'll love you till Tom catches Jerry 🐱🐭",
+    "Till the ocean runs out of waves 🌊",
+    "Till the stars forget how to shine ✨",
+    "Till the moon stops chasing the sun 🌙☀️",
+    "Till snow forgets how to fall ❄️",
+    "Till rainbows run out of colors 🌈",
+    "Till roses forget how to bloom 🌹",
+    "Till my favorite song stops playing 🎵",
+    "Till forever runs out of days ⏳",
+    "Basically… even after the end of time 💝",
   ];
-  let whisperIdx = 0;
+  let poemIdx = 0;
   let playfulTaps = 0;
-  let secretShown = false;
   let heartBounceBoost = 0;
+  const activeNotes = [];
 
-  function spawnWhisper(x, y, text) {
+  function spawnPoemLine(x, y, text) {
+    // Keep screen readable if she taps quickly (max 2 floating lines visible)
+    while (activeNotes.length >= 2) {
+      const oldest = activeNotes.shift();
+      if (oldest && oldest.parentNode) oldest.remove();
+    }
     const note = document.createElement("span");
     note.className = "float-note";
     note.textContent = text;
-    // Clamp safely inside mobile viewport edges so it never clips
-    const safeX = Math.max(95, Math.min(window.innerWidth - 95, x));
-    const safeY = Math.max(60, Math.min(window.innerHeight - 50, y - 16));
+    // Keep centered enough horizontally so full poem lines never clip on narrow phones
+    const safeX = Math.max(window.innerWidth * 0.32, Math.min(window.innerWidth * 0.68, x));
+    const safeY = Math.max(84, Math.min(window.innerHeight - 70, y - 18));
     note.style.left = `${safeX}px`;
     note.style.top = `${safeY}px`;
     document.body.appendChild(note);
-    setTimeout(() => note.remove(), 2200);
+    activeNotes.push(note);
+    setTimeout(() => {
+      const i = activeNotes.indexOf(note);
+      if (i !== -1) activeNotes.splice(i, 1);
+      if (note.parentNode) note.remove();
+    }, 4500);
   }
 
   function triggerHeartShower(x, y) {
     heartBounceBoost = 0.45;
     spawnFirework(x, y, 28);
-    spawnWhisper(x, y - 10, "sending love 💗✨");
     for (let k = 0; k < 14; k++) {
       setTimeout(() => createFallingSymbol(heartShowerSymbols), k * 75);
     }
   }
 
-  function triggerSecretEasterEgg() {
-    secretShown = true;
+  function triggerPoemFinale(finaleText) {
     const w = window.innerWidth;
     const h = window.innerHeight;
     spawnFirework(w * 0.25, h * 0.35, 24);
     setTimeout(() => spawnFirework(w * 0.5, h * 0.28, 30), 180);
     setTimeout(() => spawnFirework(w * 0.75, h * 0.35, 24), 360);
-    for (let k = 0; k < 12; k++) {
-      setTimeout(() => createFallingSymbol(heartShowerSymbols), k * 90);
+    for (let k = 0; k < 14; k++) {
+      setTimeout(() => createFallingSymbol(heartShowerSymbols), k * 85);
     }
 
     const toast = document.createElement("div");
     toast.className = "secret-toast";
-    toast.textContent = "✨ you found the secret — make a Christmas wish 🌟";
+    toast.textContent = finaleText;
     document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 4800);
+    setTimeout(() => toast.remove(), 5900);
   }
 
   function shiftMatrixMood() {
@@ -399,22 +409,26 @@
       shiftMatrixMood();
     }
 
-    // Special Tap #7 hidden Christmas wish Easter egg!
-    if (playfulTaps === 7 && !secretShown) {
-      triggerSecretEasterEgg();
-      return;
-    }
+    const line = POEM_LINES[poemIdx % POEM_LINES.length];
+    const isFinale = (poemIdx % POEM_LINES.length) === POEM_LINES.length - 1;
+    poemIdx++;
 
-    // Tapping directly on the glitch heart launches a big heart/rose shower
-    if (ev && ev.target && heartEl && (ev.target === heartEl || heartEl.contains(ev.target))) {
+    // Tapping directly on the glitch heart also triggers the bouncy heart/rose shower
+    const tappedHeart = ev && ev.target && heartEl && (ev.target === heartEl || heartEl.contains(ev.target));
+    if (tappedHeart) {
       triggerHeartShower(x, y);
+    }
+
+    // Final line of the poem launches the grand triple firework finale banner
+    if (isFinale) {
+      triggerPoemFinale(line);
       return;
     }
 
-    // Every regular tap anywhere bursts colorful fireworks + floats a sweet whisper
-    spawnFirework(x, y, 18);
-    spawnWhisper(x, y, WHISPERS[whisperIdx % WHISPERS.length]);
-    whisperIdx++;
+    if (!tappedHeart) {
+      spawnFirework(x, y, 18);
+    }
+    spawnPoemLine(x, y, line);
   }
 
   window.addEventListener("click", handleInteraction);
