@@ -1,5 +1,6 @@
 (() => {
   const music = document.getElementById("bg-music");
+  const tapHint = document.getElementById("tapHint");
   const heartEl = document.querySelector(".glitch");
   const codeElement = document.getElementById("codeBlock");
   const terminalEl = document.querySelector(".terminal");
@@ -139,6 +140,9 @@
     startPerf = performance.now();
 
     document.body.classList.remove("waiting-tap");
+    if (tapHint) {
+      tapHint.classList.add("hidden");
+    }
 
     // 1. Start song immediately inside the tap gesture at default volume
     if (music) {
