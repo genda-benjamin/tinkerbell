@@ -1,79 +1,16 @@
 (() => {
-  // 0. DEFAULT VOLUME + AUTO AUDIO ON LOAD OR FIRST INTERACTION
-  // Note: Mobile browsers (iOS Safari / Android Chrome) require a user tap to unmute audio.
   const music = document.getElementById("bg-music");
-  const musicPill = document.getElementById("music-pill");
+  const tapHint = document.getElementById("tapHint");
   const heartEl = document.querySelector(".glitch");
+  const codeElement = document.getElementById("codeBlock");
+  const terminalEl = document.querySelector(".terminal");
+  const canvas = document.getElementById("matrix");
+  const ctx = canvas.getContext("2d");
+
   const DEFAULT_VOLUME = 0.75;
-  let audioStarted = false;
+  const BPM = 90;
+  const BEAT_MS = 60000 / BPM; // 666.67ms per beat ("Just A Dream" = 90 BPM)
 
-  function updateMusicPill() {
-    if (!musicPill || !music) return;
-    const playing = !music.paused && !music.muted;
-    musicPill.classList.toggle("is-playing", playing);
-    musicPill.classList.toggle("needs-tap", !playing);
-    musicPill.textContent = playing ? "🎵" : "🎵 ▶";
-  }
-
-  function removeUnlockListeners() {
-    window.removeEventListener("pointerdown", unlockAudio, true);
-    window.removeEventListener("touchstart", unlockAudio, true);
-    window.removeEventListener("touchend", unlockAudio, true);
-    window.removeEventListener("click", unlockAudio, true);
-    window.removeEventListener("keydown", unlockAudio, true);
-  }
-
-  function tryStartMusic() {
-    if (!music) return;
-    music.volume = DEFAULT_VOLUME;
-    music.muted = false;
-    const p = music.play();
-    if (p && typeof p.then === "function") {
-      p.then(() => {
-        audioStarted = true;
-        removeUnlockListeners();
-        updateMusicPill();
-      }).catch(() => {
-        updateMusicPill();
-      });
-    } else {
-      audioStarted = !music.paused;
-      if (audioStarted) removeUnlockListeners();
-      updateMusicPill();
-    }
-  }
-
-  function unlockAudio(ev) {
-    if (ev && ev.target === musicPill) return;
-    tryStartMusic();
-  }
-
-  if (music) {
-    music.volume = DEFAULT_VOLUME;
-    music.addEventListener("play", updateMusicPill);
-    music.addEventListener("pause", updateMusicPill);
-    tryStartMusic();
-
-    window.addEventListener("pointerdown", unlockAudio, true);
-    window.addEventListener("touchstart", unlockAudio, true);
-    window.addEventListener("touchend", unlockAudio, true);
-    window.addEventListener("click", unlockAudio, true);
-    window.addEventListener("keydown", unlockAudio, true);
-  }
-
-  if (musicPill && music) {
-    musicPill.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      if (music.paused || music.muted) {
-        tryStartMusic();
-      } else {
-        music.pause();
-        updateMusicPill();
-      }
-    });
-  }
-
-  // 1. EXACT MESSAGE + 90 BPM RHYTHM-SYNCED TYPEWRITER ("Just A Dream" = 90 BPM, 3:58)
   const cyberCode =
     "As the day begins, I find myself writing to you—not with expectation, but with love, the kind that stays even when words go unread. I wonder how you are, what thoughts fill your quiet hours, and if the sky above you tonight feels soft and kind.\n" +
     "You don't have to say a word, you don't have to be near. Just knowing you exist brings me some kind of peace.\n\n" +
@@ -81,85 +18,7 @@
     "You are my favorite thought, my deepest hope, and my most beautiful dream. Today and every day, I send my heart with you to stay. God be with you till we meet, where joy and wholeness are complete. 💝💕\n\n" +
     "Merry Christmas and a joyful, blessed Happy New Year—may this season fill your days with warmth, laughter, and bright new beginnings. 🎄✨❄️";
 
-  const BPM = 90;
-  const BEAT_MS = 60000 / BPM; // 666.67ms per beat
-  const codeElement = document.getElementById("codeBlock");
-  const terminalEl = document.querySelector(".terminal");
-  const bootPerf = performance.now();
-  let idx = 0;
-
-  function songSeconds() {
-    if (music && !music.paused && music.currentTime > 0) {
-      return music.currentTime;
-    }
-    return (performance.now() - bootPerf) / 1000;
-  }
-
-  // Subtle heart pulse synced to the 90 BPM beat of "Just A Dream"
-  function beatLoop() {
-    if (heartEl) {
-      const t = songSeconds();
-      const beatPhase = (t * (BPM / 60)) % 1;
-      // Sharp gentle thump on each downbeat (phase < 0.18), relaxing cleanly
-      const scale = beatPhase < 0.18 ? 1 + 0.14 * Math.sin((beatPhase / 0.18) * Math.PI) : 1;
-      heartEl.style.transform = `scale(${scale.toFixed(3)})`;
-    }
-    requestAnimationFrame(beatLoop);
-  }
-  requestAnimationFrame(beatLoop);
-
-  // Compute rhythm-matched delay for each character based on song section & beat phase
-  function nextRhythmDelay(ch, nextCh) {
-    const t = songSeconds();
-
-    // Base subdivision by song section ("Just A Dream" 90 BPM structure):
-    // 0-16s soft acoustic intro -> slower, dreamy (~195ms)
-    // 16-52s Verse 1 -> steady 1/4 beat (~150ms)
-    // 52-84s Chorus 1 -> energetic chorus flow (~118ms)
-    // 84s+ Verse 2 / Chorus 2 -> smooth groove (~135ms)
-    let baseMs;
-    if (t < 16) {
-      baseMs = BEAT_MS / 3.4; // ~196ms
-    } else if (t < 52) {
-      baseMs = BEAT_MS / 4.4; // ~151ms
-    } else if (t < 84) {
-      baseMs = BEAT_MS / 5.6; // ~119ms
-    } else {
-      baseMs = BEAT_MS / 4.8; // ~139ms
-    }
-
-    // Gentle beat-wave modulation so characters sway with the 90 BPM cadence
-    const beatPhase = (t * (BPM / 60)) % 1;
-    const groove = 0.88 + 0.24 * Math.sin(beatPhase * Math.PI * 2);
-
-    // Musical phrasing pauses on punctuation & paragraph breaks
-    if (ch === "\n" && nextCh === "\n") return BEAT_MS * 1.5; // 1.5 beats on stanza break
-    if (ch === "\n") return BEAT_MS * 0.75;
-    if (ch === "." || ch === "!" || ch === "?") return BEAT_MS * 0.65;
-    if (ch === "—") return BEAT_MS * 0.5;
-    if (ch === ",") return BEAT_MS * 0.35;
-    if (ch === " ") return baseMs * 0.65;
-
-    return baseMs * groove;
-  }
-
-  function type() {
-    if (idx < cyberCode.length) {
-      const ch = cyberCode[idx];
-      const nextCh = cyberCode[idx + 1] || "";
-      codeElement.textContent += ch;
-      idx++;
-      if (terminalEl) {
-        terminalEl.scrollTop = terminalEl.scrollHeight;
-      }
-      setTimeout(type, nextRhythmDelay(ch, nextCh));
-    }
-  }
-  setTimeout(type, 500);
-
-  // 2. COLORFUL FESTIVE MATRIX RAIN ANIMATION
-  const canvas = document.getElementById("matrix");
-  const ctx = canvas.getContext("2d");
+  // Keep canvas sized cleanly, blank until tap
   const chars = "01✦★♥❄✨";
   const matrixColors = ["#00ff88", "#ff5ea8", "#ffd166", "#00ffe0", "#c084fc", "#ff8fab"];
   const fontSize = 14;
@@ -174,7 +33,7 @@
     drops = [];
     colColors = [];
     for (let x = 0; x < columns; x++) {
-      drops[x] = Math.floor(Math.random() * -25);
+      drops[x] = Math.floor(Math.random() * -20);
       colColors[x] = matrixColors[x % matrixColors.length];
     }
   }
@@ -198,9 +57,7 @@
       drops[i]++;
     }
   }
-  setInterval(drawMatrix, 55);
 
-  // 3. COLORFUL FALLING CHRISTMAS + PETALS & HEARTS ANIMATION
   const symbols = ["🎄", "❄️", "🌸", "💝", "🌹", "✨", "🎁", "❤", "💛", "⭐", "🎀", "🌺"];
 
   function createFallingSymbol() {
@@ -214,8 +71,108 @@
     setTimeout(() => span.remove(), 8500);
   }
 
-  for (let n = 0; n < 8; n++) {
-    setTimeout(createFallingSymbol, n * 120);
+  let started = false;
+  let startPerf = 0;
+  let idx = 0;
+
+  function songSeconds() {
+    if (music && !music.paused && music.currentTime > 0) {
+      return music.currentTime;
+    }
+    return (performance.now() - startPerf) / 1000;
   }
-  setInterval(createFallingSymbol, 340);
+
+  function beatLoop() {
+    if (heartEl) {
+      const t = songSeconds();
+      const beatPhase = (t * (BPM / 60)) % 1;
+      const scale = beatPhase < 0.18 ? 1 + 0.14 * Math.sin((beatPhase / 0.18) * Math.PI) : 1;
+      heartEl.style.transform = `scale(${scale.toFixed(3)})`;
+    }
+    requestAnimationFrame(beatLoop);
+  }
+
+  function nextRhythmDelay(ch, nextCh) {
+    const t = songSeconds();
+    let baseMs;
+    if (t < 16) {
+      baseMs = BEAT_MS / 3.4; // ~196ms intro
+    } else if (t < 52) {
+      baseMs = BEAT_MS / 4.4; // ~151ms verse 1
+    } else if (t < 84) {
+      baseMs = BEAT_MS / 5.6; // ~119ms chorus 1
+    } else {
+      baseMs = BEAT_MS / 4.8; // ~139ms verse 2 / chorus 2
+    }
+
+    const beatPhase = (t * (BPM / 60)) % 1;
+    const groove = 0.88 + 0.24 * Math.sin(beatPhase * Math.PI * 2);
+
+    if (ch === "\n" && nextCh === "\n") return BEAT_MS * 1.5;
+    if (ch === "\n") return BEAT_MS * 0.75;
+    if (ch === "." || ch === "!" || ch === "?") return BEAT_MS * 0.65;
+    if (ch === "—") return BEAT_MS * 0.5;
+    if (ch === ",") return BEAT_MS * 0.35;
+    if (ch === " ") return baseMs * 0.65;
+
+    return baseMs * groove;
+  }
+
+  function type() {
+    if (idx < cyberCode.length) {
+      const ch = cyberCode[idx];
+      const nextCh = cyberCode[idx + 1] || "";
+      codeElement.textContent += ch;
+      idx++;
+      if (terminalEl) {
+        terminalEl.scrollTop = terminalEl.scrollHeight;
+      }
+      setTimeout(type, nextRhythmDelay(ch, nextCh));
+    }
+  }
+
+  // Nothing starts until the very first tap/click anywhere on the screen
+  document.body.classList.add("waiting-tap");
+
+  function startExperience() {
+    if (started) return;
+    started = true;
+    startPerf = performance.now();
+
+    document.body.classList.remove("waiting-tap");
+    if (tapHint) {
+      tapHint.classList.add("hidden");
+    }
+
+    // 1. Start song immediately inside the tap gesture at default volume
+    if (music) {
+      music.volume = DEFAULT_VOLUME;
+      music.muted = false;
+      const p = music.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {});
+      }
+    }
+
+    // 2. Start colorful Matrix rain
+    setInterval(drawMatrix, 55);
+
+    // 3. Start colorful Christmas + petals falling
+    for (let n = 0; n < 8; n++) {
+      setTimeout(createFallingSymbol, n * 120);
+    }
+    setInterval(createFallingSymbol, 340);
+
+    // 4. Start 90 BPM heart pulse & rhythm-synced typing
+    requestAnimationFrame(beatLoop);
+    setTimeout(type, 350);
+
+    window.removeEventListener("click", startExperience);
+    window.removeEventListener("touchend", startExperience);
+    window.removeEventListener("keydown", startExperience);
+  }
+
+  window.addEventListener("click", startExperience);
+  window.addEventListener("touchend", startExperience);
+  window.addEventListener("keydown", startExperience);
 })();
