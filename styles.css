@@ -29,6 +29,77 @@ body {
   pointer-events: none;
 }
 
+/* Crisp firework sparks overlay (doesn't smudge Matrix trails) */
+#fx-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* Floating whispered compliment on each tap */
+.float-note {
+  position: fixed;
+  z-index: 35;
+  pointer-events: none;
+  user-select: none;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.85rem;
+  font-weight: normal;
+  color: #fff6fa;
+  background: rgba(0, 14, 14, 0.72);
+  border: 1px solid rgba(0, 255, 224, 0.45);
+  border-radius: 999px;
+  padding: 5px 12px;
+  white-space: nowrap;
+  text-shadow: 0 0 8px rgba(255, 94, 168, 0.7);
+  box-shadow: 0 0 14px rgba(0, 255, 224, 0.25);
+  transform: translate(-50%, -50%);
+  animation: floatUpFade 2.1s ease-out forwards;
+}
+
+@keyframes floatUpFade {
+  0%   { opacity: 0; transform: translate(-50%, -30%) scale(0.85); }
+  18%  { opacity: 1; transform: translate(-50%, -75%) scale(1.03); }
+  100% { opacity: 0; transform: translate(-50%, -195%) scale(0.96); }
+}
+
+/* Tap #7 hidden secret wish whisper */
+.secret-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  pointer-events: none;
+  user-select: none;
+  max-width: 90vw;
+  text-align: center;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.85rem;
+  color: #ffd166;
+  background: rgba(18, 6, 26, 0.88);
+  border: 1px solid rgba(255, 209, 102, 0.65);
+  border-radius: 999px;
+  padding: 8px 16px;
+  box-shadow: 0 0 22px rgba(255, 94, 168, 0.45), 0 0 14px rgba(255, 209, 102, 0.35);
+  animation: secretReveal 4.6s ease-in-out forwards;
+}
+
+@keyframes secretReveal {
+  0%   { opacity: 0; transform: translate(-50%, 16px) scale(0.92); }
+  12%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  84%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -10px) scale(0.96); }
+}
+
+.glitch {
+  cursor: pointer;
+}
+
 /* --- Transparent Terminal Box --- */
 .terminal {
   position: fixed;
